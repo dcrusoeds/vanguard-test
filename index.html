@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giraffe Recycling Calculator</title>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --panel: #ffffff;
+      --text: #2f2a24;
+      --muted: #6f655a;
+      --accent: #d98f2b;
+      --accent-2: #3f8f63;
+      --border: #eadfce;
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --danger: #c2573f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #fffaf3 0%, #f5efe5 100%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 143, 43, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      background: #efe6d8;
+      color: var(--text);
+    }
+
+    .danger {
+      background: #f8e3de;
+      color: var(--danger);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: #fffaf4;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .stat .value {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .scoreboard {
+      display: grid;
+      gap: 14px;
+    }
+
+    .team-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .team-card.leading {
+      border-color: rgba(63, 143, 99, 0.45);
+      background: linear-gradient(180deg, #fcfffd 0%, #f3fbf6 100%);
+    }
+
+    .team-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .team-meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .giraffe-badge {
+      min-width: 180px;
+      text-align: right;
+    }
+
+    .giraffe-badge .giraffes {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--accent-2);
+    }
+
+    .giraffe-badge .caption {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .leader-banner {
+      margin-bottom: 16px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: #eef8f1;
+      border: 1px solid rgba(63, 143, 99, 0.25);
+      color: #24563b;
+      font-weight: 700;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      background: #fffdfa;
+    }
+
+    .footnote {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    code {
+      background: #f4ede2;
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 0.92em;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .team-card {
+        grid-template-columns: 1fr;
+      }
+
+      .giraffe-badge {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>🦒 Recycling Giraffe Calculator</h1>
+      <p>
+        Enter how many cans each team recycled and convert that total into <strong>giraffes by weight</strong>.
+        The team with the most giraffes wins the bragging rights.
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Add a Team</h2>
+        <p class="subtle">
+          This version assumes each aluminum can weighs about <code>14 grams</code> and one adult giraffe weighs
+          about <code>1,200 kilograms</code>.
+        </p>
+
+        <div class="field">
+          <label for="teamName">Team name</label>
+          <input id="teamName" type="text" placeholder="Example: Can-Do Crew" maxlength="40" />
+        </div>
+
+        <div class="field">
+          <label for="canCount">Number of cans recycled</label>
+          <input id="canCount" type="number" placeholder="Example: 850" min="0" step="1" />
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="addTeamBtn">Add team</button>
+          <button class="secondary" id="sampleBtn">Load sample teams</button>
+          <button class="danger" id="resetBtn">Reset all</button>
+        </div>
+
+        <p class="footnote">
+          You can change the constants in the script later if you want a different can weight or giraffe weight.
+        </p>
+      </div>
+
+      <div>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Teams</div>
+            <div class="value" id="teamCount">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Total cans</div>
+            <div class="value" id="totalCans">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Total giraffes</div>
+            <div class="value" id="totalGiraffes">0.00</div>
+          </div>
+        </div>
+
+        <div id="leaderBanner" class="leader-banner" style="display:none;"></div>
+
+        <div class="card">
+          <h2>Scoreboard</h2>
+          <div id="scoreboard" class="scoreboard"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CAN_WEIGHT_GRAMS = 14;
+    const GIRAFFE_WEIGHT_KG = 1200;
+
+    const teams = [];
+
+    const teamNameInput = document.getElementById('teamName');
+    const canCountInput = document.getElementById('canCount');
+    const addTeamBtn = document.getElementById('addTeamBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const teamCountEl = document.getElementById('teamCount');
+    const totalCansEl = document.getElementById('totalCans');
+    const totalGiraffesEl = document.getElementById('totalGiraffes');
+    const leaderBannerEl = document.getElementById('leaderBanner');
+    const scoreboardEl = document.getElementById('scoreboard');
+
+    function cansToKg(cans) {
+      return (cans * CAN_WEIGHT_GRAMS) / 1000;
+    }
+
+    function cansToGiraffes(cans) {
+      return cansToKg(cans) / GIRAFFE_WEIGHT_KG;
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat().format(value);
+    }
+
+    function formatDecimal(value, digits = 2) {
+      return new Intl.NumberFormat(undefined, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(value);
+    }
+
+    function getSortedTeams() {
+      return [...teams].sort((a, b) => {
+        if (b.giraffes !== a.giraffes) return b.giraffes - a.giraffes;
+        return b.cans - a.cans;
+      });
+    }
+
+    function render() {
+      const sorted = getSortedTeams();
+      const totalCans = teams.reduce((sum, team) => sum + team.cans, 0);
+      const totalGiraffes = teams.reduce((sum, team) => sum + team.giraffes, 0);
+
+      teamCountEl.textContent = formatNumber(teams.length);
+      totalCansEl.textContent = formatNumber(totalCans);
+      totalGiraffesEl.textContent = formatDecimal(totalGiraffes, 2);
+
+      if (sorted.length > 0) {
+        const leader = sorted[0];
+        leaderBannerEl.style.display = 'block';
+        leaderBannerEl.textContent = `🏆 ${leader.name} is in the lead with ${formatDecimal(leader.giraffes, 3)} giraffes worth of recycling.`;
+      } else {
+        leaderBannerEl.style.display = 'none';
+      }
+
+      if (sorted.length === 0) {
+        scoreboardEl.innerHTML = `
+          <div class="empty">
+            No teams yet. Add a team to start the great giraffe race.
+          </div>
+        `;
+        return;
+      }
+
+      scoreboardEl.innerHTML = sorted.map((team, index) => {
+        return `
+          <div class="team-card ${index === 0 ? 'leading' : ''}">
+            <div>
+              <div class="team-name">${index === 0 ? '👑 ' : ''}${escapeHtml(team.name)}</div>
+              <div class="team-meta">
+                ${formatNumber(team.cans)} cans recycled<br>
+                ${formatDecimal(team.kg, 2)} kg total recycled weight
+              </div>
+            </div>
+            <div class="giraffe-badge">
+              <div class="giraffes">${formatDecimal(team.giraffes, 3)} 🦒</div>
+              <div class="caption">giraffes by weight</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function addTeam() {
+      const name = teamNameInput.value.trim();
+      const cans = Number(canCountInput.value);
+
+      if (!name) {
+        alert('Please enter a team name.');
+        teamNameInput.focus();
+        return;
+      }
+
+      if (!Number.isFinite(cans) || cans < 0 || !Number.isInteger(cans)) {
+        alert('Please enter a valid whole number of cans.');
+        canCountInput.focus();
+        return;
+      }
+
+      const kg = cansToKg(cans);
+      const giraffes = cansToGiraffes(cans);
+
+      teams.push({ name, cans, kg, giraffes });
+      teamNameInput.value = '';
+      canCountInput.value = '';
+      teamNameInput.focus();
+      render();
+    }
+
+    function loadSampleTeams() {
+      teams.length = 0;
+      const samples = [
+        { name: 'Can-Do Crew', cans: 1320 },
+        { name: 'Tin Titans', cans: 980 },
+        { name: 'Planet Pack', cans: 1765 },
+        { name: 'Eco Elites', cans: 1110 }
+      ];
+
+      samples.forEach(team => {
+        teams.push({
+          ...team,
+          kg: cansToKg(team.cans),
+          giraffes: cansToGiraffes(team.cans)
+        });
+      });
+
+      render();
+    }
+
+    function resetAll() {
+      teams.length = 0;
+      teamNameInput.value = '';
+      canCountInput.value = '';
+      render();
+    }
+
+    addTeamBtn.addEventListener('click', addTeam);
+    sampleBtn.addEventListener('click', loadSampleTeams);
+    resetBtn.addEventListener('click', resetAll);
+
+    canCountInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') addTeam();
+    });
+
+    teamNameInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') addTeam();
+    });
+
+    render();
+  </script>
+</body>
+</html>
